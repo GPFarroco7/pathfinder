@@ -178,8 +178,6 @@ O Pathfinder está alinhado com os Objetivos de Desenvolvimento Sustentável:
 
 ## 👥 Minha Equipe
 
-| Nome |
-|---|---|
 | Douglas da Silva Candido |
 | Elias Antonio da Silva |
 | Guilherme Prado Farroco |
