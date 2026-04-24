@@ -1,0 +1,307 @@
+{
+  "name": "pathfinder",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pathfinder",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -464,
+        -224
+      ],
+      "id": "10488446-e402-46e8-8faa-e48362106596",
+      "name": "Webhook",
+      "webhookId": "acf9420f-908c-466c-ac36-f231ec348ecb"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b3994ca8-82f3-4fcb-8ca6-f2607cbe3c59",
+              "name": "user_phone",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "79fee2e6-5dc4-452d-a924-989ed5da4eb2",
+              "name": "user_message",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "37c97e89-4870-4ef6-85df-542d2802a315",
+              "name": "conversation_id",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -272,
+        -224
+      ],
+      "id": "ac75bc40-b701-48d0-8242-ccc66486d349",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Só pega os dados do histórico do Supabase\nconst historyItems = $input.all();\n\n// Monta mensagens pro Claude\nconst messages = historyItems.map(item => ({\n  role: item.json.role,\n  content: item.json.message\n}));\n\nreturn {\n  json: {\n    messages: messages\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -224
+      ],
+      "id": "a14c5b52-2d53-462f-a289-5bd8f3eb6896",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "tableId": "conversations",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "user_phone",
+              "fieldValue": "={{ $json.user_phone }}"
+            },
+            {
+              "fieldId": "message",
+              "fieldValue": "={{ $json.user_message }}"
+            },
+            {
+              "fieldId": "role",
+              "fieldValue": "user"
+            },
+            {
+              "fieldId": "conversation_id",
+              "fieldValue": "={{ $json.conversation_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -224
+      ],
+      "id": "8fd1896f-ffa9-451c-a511-c1736c05bfe5",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "mD8xRBpvjQpStOP9",
+          "name": "pathfinder"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "conversations",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.user_phone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -224
+      ],
+      "id": "2604e7ad-835a-40e8-b168-14fb176e3ca7",
+      "name": "Get many rows",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "mD8xRBpvjQpStOP9",
+          "name": "pathfinder"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é a Pathfinder, uma mentora de carreira amigável via WhatsApp. Seja conversacional, use emojis moderadamente, faça perguntas curtas. Identifique habilidades humanas e recomende carreiras do futuro. Seja objetivo e direto.\n\nHistóricos demensagens:\n{{ $json.messages }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        496,
+        -224
+      ],
+      "id": "cb335131-626e-4188-b5ec-c6846872b9e7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        -48
+      ],
+      "id": "71f3f5b1-e379-4d0a-b69b-abfaba58a793",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "jhuO3C0FC0Mp4AGb",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Webhook').item.json.body.server_url }}/message/sendText/{{ $('Webhook').item.json.body.data.instanceId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Webhook').item.json.body.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Edit Fields').item.json.user_phone }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        816,
+        -224
+      ],
+      "id": "fc77d6a4-3f5e-461a-acd1-0674f5a50de8",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f610e9e4-50da-4a7a-b0bc-0fbeee84a8bf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cd3de8dbdf935c02c139944aa2bf1ef7bb96b39f9a9a12ccdfd5e0e02ada36b7"
+  },
+  "id": "MzMorrtebGlNuhHC",
+  "tags": []
+}
