@@ -178,11 +178,11 @@ O Pathfinder está alinhado com os Objetivos de Desenvolvimento Sustentável:
 
 ## 👥 Minha Equipe
 
-| Douglas da Silva Candido |
-| Elias Antonio da Silva |
-| Guilherme Prado Farroco |
-| Guilherme Santos Souza |
-| Marcus Vinicius Pionte Kosky |
+- Douglas da Silva Candido
+- Elias Antonio da Silva
+- Guilherme Prado Farroco
+- Guilherme Santos Souza
+- Marcus Vinicius Pionte Kosky
 
 ---
 
